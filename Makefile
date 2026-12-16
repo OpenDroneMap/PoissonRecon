@@ -179,9 +179,9 @@ $(BIN)$(CP_TARGET): $(CP_OBJECTS)
 	cd PNG  && $(MAKE) COMPILER=$(COMPILER)
 	$(CXX) -pthread -o $@ $(CP_OBJECTS) -L$(BIN) $(LFLAGS) -ljpeg -lmypng -lz
 
-$(BIN)%.o: $(SRC)%.c
+$(BIN)%.o: $(SRC)%.c | make_dir
 	$(CC) -c -o $@ -I$(INCLUDE) $<
 
-$(BIN)%.o: $(SRC)%.cpp
+$(BIN)%.o: $(SRC)%.cpp | make_dir
 	$(CXX) -c -o $@ $(CFLAGS) -I$(INCLUDE) $<
 

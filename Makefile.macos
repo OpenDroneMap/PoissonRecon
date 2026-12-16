@@ -16,8 +16,9 @@ AV_SOURCE=AdaptiveTreeVisualization.cpp
 CP_SOURCE=ChunkPLY.cpp
 
 COMPILER ?= gcc
-CFLAGS += -fopenmp -Wno-deprecated -std=c++14 -pthread -Wno-invalid-offsetof
-LFLAGS += -lgomp -lstdc++ -lpthread -L/opt/homebrew/lib
+CONDA_PREFIX ?=
+CFLAGS += -fopenmp=libomp -Wno-deprecated -std=c++14 -pthread -Wno-invalid-offsetof -Wno-missing-template-arg-list-after-template-kw
+LFLAGS += -lomp -lpthread -L$(CONDA_PREFIX)/lib
 
 CFLAGS_DEBUG = -DDEBUG -g3
 LFLAGS_DEBUG =
@@ -30,7 +31,7 @@ LFLAGS_RELEASE = -O3 -g0
 SRC = Src/
 BIN = Bin/Linux/
 #INCLUDE = /usr/include/
-INCLUDE = . -I/opt/homebrew/include
+INCLUDE = . -I$(CONDA_PREFIX)/include
 
 CC=gcc
 CXX=$(COMPILER)
@@ -165,9 +166,9 @@ $(BIN)$(CP_TARGET): $(CP_OBJECTS)
 	cd PNG  && $(MAKE) COMPILER=$(COMPILER)
 	$(CXX) -pthread -o $@ $(CP_OBJECTS) -L$(BIN) $(LFLAGS) -ljpeg -lmypng -lz
 
-$(BIN)%.o: $(SRC)%.c
+$(BIN)%.o: $(SRC)%.c | make_dir
 	$(CC) -c -o $@ -I$(INCLUDE) $<
 
-$(BIN)%.o: $(SRC)%.cpp
+$(BIN)%.o: $(SRC)%.cpp | make_dir
 	$(CXX) -c -o $@ $(CFLAGS) -I$(INCLUDE) $<
 
